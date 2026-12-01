@@ -1,0 +1,30 @@
+{
+  "id": "old-boy",
+  "title": "老男孩",
+  "artist": "筷子兄弟",
+  "aliases": [
+    "Old Boy",
+    "laonanhai",
+    "筷子兄弟老男孩"
+  ],
+  "edition": "全曲 · 钢琴缩编",
+  "bpm": 85,
+  "beatsPerBar": 4,
+  "level": "挑战",
+  "order": -21,
+  "noteCount": 843,
+  "totalBeats": 350,
+  "highlights": [
+    {
+      "beat": 77.33333333333334,
+      "label": "第一遍副歌"
+    }
+  ],
+  "source": {
+    "format": "lyre-json",
+    "file": "https://raw.githubusercontent.com/babalae/bettergi-scripts-list/6f890f76bae64bf62ea80b85f85f090bc82ae675/repo/js/AutoYuanQin/assets/score_file/%E8%80%81%E7%94%B7%E5%AD%A9%EF%BC%88%E9%92%A2%E7%90%B4%E7%BC%A9%E7%BC%96%E7%89%88%EF%BC%89%20-%20UdXhtxSJ.json",
+    "page": "https://github.com/babalae/bettergi-scripts-list/blob/6f890f76bae64bf62ea80b85f85f090bc82ae675/repo/js/AutoYuanQin/assets/score_file/%E8%80%81%E7%94%B7%E5%AD%A9%EF%BC%88%E9%92%A2%E7%90%B4%E7%BC%A9%E7%BC%96%E7%89%88%EF%BC%89%20-%20UdXhtxSJ.json",
+    "arranger": "Aertan（原神21键编配）/ Codex（事件格式转换）",
+    "sha256": "108af828d2ada6cea9356b7dc0a05534bab4db82f31aee7475fb92c8ecf992ce"
+  }
+}
