@@ -1,0 +1,25 @@
+{
+  "id": "father",
+  "title": "父亲",
+  "artist": "筷子兄弟",
+  "edition": "副歌版",
+  "bpm": 72,
+  "beatsPerBar": 4,
+  "level": "进阶",
+  "order": -18,
+  "noteCount": 116,
+  "totalBeats": 68.5,
+  "highlights": [
+    {
+      "beat": 0,
+      "label": "副歌"
+    }
+  ],
+  "source": {
+    "file": "https://raw.githubusercontent.com/lanselanlanxi-wq/HarmonicaPlayer/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E7%88%B6%E4%BA%B2%20bpm72.txt",
+    "page": "https://github.com/lanselanlanxi-wq/HarmonicaPlayer/blob/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E7%88%B6%E4%BA%B2%20bpm72.txt",
+    "arranger": "HarmonicaPlayer 曲库（lanselanlanxi-wq）",
+    "format": "harmonica-txt",
+    "sha256": "9edfa77d5d0aaa3fcb6ab357bc1eb3d00fe4fcdf6cd03431560051fb2964e17f"
+  }
+}

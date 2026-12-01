@@ -1,0 +1,33 @@
+{
+  "id": "lan-ting-xu",
+  "title": "兰亭序",
+  "artist": "周杰伦",
+  "edition": "全曲 · 原琴改编",
+  "aliases": [
+    "蘭亭序",
+    "周杰倫"
+  ],
+  "bpm": 76,
+  "beatsPerBar": 4,
+  "level": "进阶",
+  "order": -16,
+  "noteCount": 546,
+  "totalBeats": 321.3419333333333,
+  "highlights": [
+    {
+      "beat": 98.49980000000019,
+      "label": "第一遍副歌"
+    },
+    {
+      "beat": 232.62966666666523,
+      "label": "第二遍副歌"
+    }
+  ],
+  "source": {
+    "format": "lyre-json",
+    "page": "https://github.com/Upstream17/genshin-music-score-maker/blob/c2ceedd8b2f33d533103ef6c84b949be210d66ee/library/%E5%85%B0%E4%BA%AD%E5%BA%8F.json",
+    "file": "https://raw.githubusercontent.com/Upstream17/genshin-music-score-maker/c2ceedd8b2f33d533103ef6c84b949be210d66ee/library/%E5%85%B0%E4%BA%AD%E5%BA%8F.json",
+    "arranger": "DS（原琴转换）",
+    "sha256": "e9cb89af25414c36babcbf3cb125ad3b3d481e8aa408d7b44e6b924cf7a43001"
+  }
+}

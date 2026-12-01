@@ -3,12 +3,14 @@ import { escapeHTML as esc, formatTime, readPreference, savePreference } from '.
 import { KEYS, keyForPitch, type Score } from './types'
 import { Transport } from './transport'
 import { Waterfall } from './waterfall'
+import './highlight.css'
 
 interface DocumentPiP { requestWindow(options: {width: number, height: number}): Promise<Window> }
 const speeds = [0.5, 0.75, 1, 1.25, 1.5]
 
 export function mountPlayer(host: HTMLElement, score: Score) {
   const transport = new Transport(score)
+  const highlight = score.highlights?.[0]
   const savedRate = Number(readPreference('rate'))
   if (speeds.includes(savedRate)) transport.setRate(savedRate)
   transport.setMuted(readPreference('muted') === 'true')
@@ -17,10 +19,11 @@ export function mountPlayer(host: HTMLElement, score: Score) {
   player.className = 'player'
   player.innerHTML = `<header class="play-head">
     <a href="#" class="back-link" aria-label="返回曲谱库">${icon('back')}<span>曲谱库</span></a>
-    <div class="play-title"><h1>${esc(score.title)}</h1><p>${esc(score.artist)} <span>·</span> ${score.bpm} BPM</p></div>
+    <div class="play-title"><h1>${esc(score.title)}</h1><p>${esc(score.artist)} <span>·</span> ${score.bpm} BPM${score.source ? ` <span>·</span> <a class="src-link" href="${esc(score.source.page)}" target="_blank" rel="noopener noreferrer" title="${esc(score.source.arranger)}">谱源</a>` : ''}</p></div>
     <div class="display-controls">${pipAPI ? `<button class="tool" id="float" title="桌面置顶浮窗">${icon('pip')}<span>浮窗</span></button>` : ''}
     <button class="tool" id="full" title="全屏播放" aria-label="全屏播放">${icon('fullscreen')}</button></div></header>
-    <div class="stage-info"><span class="stage-state"><i></i><span id="state">准备播放</span></span>
+    <div class="stage-info"><div class="stage-actions"><span class="stage-state"><i></i><span id="state" role="status">准备播放</span></span>
+    ${highlight ? `<button type="button" class="highlight-start" id="highlight" aria-label="从高潮开始，${esc(highlight.label)}，${formatTime(highlight.beat * 60 / score.bpm)}" title="${esc(highlight.label)} · ${formatTime(highlight.beat * 60 / score.bpm)}">从高潮开始</button>` : ''}</div>
     <div class="mod-guide"><span>左 · 低八度</span><span>右 · 高八度</span><span>中 · 升半音</span></div></div>
     <div class="stage"><canvas aria-label="八轨瀑布谱，各列对应 Z X C V B N M 和逗号"></canvas>
     <div class="countdown" hidden><span>预备拍</span><b></b></div></div>
@@ -31,7 +34,9 @@ export function mountPlayer(host: HTMLElement, score: Score) {
     <p role="status" class="notice" hidden></p>`
   host.replaceChildren(player)
   const find = <T extends HTMLElement>(selector: string) => player.querySelector<T>(selector)!
-  const field = new Waterfall(find<HTMLCanvasElement>('canvas'), score)
+  const canvas = find<HTMLCanvasElement>('canvas')
+  let field = new Waterfall(canvas, score)
+  let fieldStart = 0
   const playButton = find<HTMLButtonElement>('#play')
   const sound = find<HTMLButtonElement>('#sound')
   const state = find('#state')
@@ -94,32 +99,41 @@ export function mountPlayer(host: HTMLElement, score: Score) {
       else hi = mid
     }
     const note = score.notes[lo - 1]
-    return note && beat < note.beat + note.duration ? keyForPitch(note.pitch).lane : -1
+    return note && note.beat >= fieldStart && beat < note.beat + note.duration ? keyForPitch(note.pitch).lane : -1
   }
 
   function draw() {
     const beat = transport.beat
     const playing = transport.playing
-    const status = playing ? (beat < 0 ? '预备拍' : '播放中') : beat >= transport.endBeat ? '播放完成' : beat === 0 ? '准备播放' : '已暂停'
+    const remaining = transport.countInRemaining
+    const progressBeat = Math.max(transport.startBeat, beat)
+    const atStart = beat === 0 && transport.startBeat === 0
+    const status = playing ? (remaining > 0 ? '预备拍' : '播放中') : beat >= transport.endBeat ? '播放完成' : atStart ? '准备播放' : '已暂停'
     if (lastState !== status) {
       lastState = status
       state.textContent = status
       player.classList.toggle('playing', playing)
-      playButton.innerHTML = icon(playing ? 'pause' : 'play') + '<span>' + (playing ? '暂停' : beat >= transport.endBeat ? '再来一遍' : beat === 0 ? '开始播放' : '继续播放') + '</span>'
+      playButton.innerHTML = icon(playing ? 'pause' : 'play') + '<span>' + (playing ? '暂停' : beat >= transport.endBeat ? '再来一遍' : atStart ? '开始播放' : '继续播放') + '</span>'
       if (!playing) releaseWakeLock()
     }
-    countdown.hidden = !(playing && beat < 0)
-    if (!countdown.hidden) digit.textContent = String(Math.ceil(-beat))
+    countdown.hidden = !(playing && remaining > 0)
+    if (!countdown.hidden) digit.textContent = String(Math.ceil(remaining))
+    if (fieldStart !== transport.startBeat) {
+      fieldStart = transport.startBeat
+      field.dispose()
+      const visibleScore = fieldStart ? { ...score, notes: score.notes.filter(note => note.beat >= fieldStart) } : score
+      field = new Waterfall(canvas, visibleScore)
+    }
     field.draw(beat)
-    const lane = playing && beat >= 0 ? noteLane(beat) : -1
+    const lane = playing && remaining === 0 ? noteLane(beat) : -1
     if (lane !== lastLane) {
       keyElements[lastLane]?.classList.remove('hit')
       keyElements[lane]?.classList.add('hit')
       lastLane = lane
     }
     if (!scrubbing) {
-      seek.value = String(Math.max(0,beat))
-      time.textContent = formatTime(Math.max(0,beat) * 60 / score.bpm)
+      seek.value = String(progressBeat)
+      time.textContent = formatTime(progressBeat * 60 / score.bpm)
     }
     seek.style.setProperty('--progress', (Number(seek.value) / transport.endBeat * 100) + '%')
     if (playing && !disposed) animation = view.requestAnimationFrame(draw)
@@ -131,14 +145,16 @@ export function mountPlayer(host: HTMLElement, score: Score) {
     draw()
   }
 
-  async function togglePlayback() {
-    if (transport.playing) transport.pause()
-    else {
-      try { await transport.play() }
-      catch { if (!disposed) notice('声音设备暂时不可用，请再点一次播放。'); return }
-      if (disposed) return
-      void keepAwake()
+  async function startPlayback(entry?: number) {
+    try {
+      if (entry === undefined) await transport.play()
+      else await transport.startAt(entry)
+    } catch {
+      if (!disposed) { notice('声音设备暂时不可用，请再点一次播放。'); refresh() }
+      return
     }
+    if (disposed) return
+    void keepAwake()
     refresh()
   }
 
@@ -187,7 +203,11 @@ export function mountPlayer(host: HTMLElement, score: Score) {
     } catch { notice('未能打开浮窗。请用支持画中画的桌面浏览器重试。') }
   }
 
-  playButton.onclick = () => void togglePlayback()
+  playButton.onclick = () => {
+    if (transport.playing) { transport.pause(); refresh() }
+    else void startPlayback()
+  }
+  if (highlight) find<HTMLButtonElement>('#highlight').onclick = () => void startPlayback(highlight.beat)
   find<HTMLButtonElement>('#restart').onclick = () => { transport.pause(); transport.seek(0); refresh() }
   sound.onclick = () => { transport.setMuted(!transport.muted); savePreference('muted', String(transport.muted)); updateSound() }
   rate.onchange = () => { transport.setRate(Number(rate.value)); savePreference('rate', rate.value); refresh() }

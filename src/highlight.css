@@ -1,0 +1,32 @@
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.highlight-start {
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid #65593e;
+  border-radius: 5px;
+  background: #252a20;
+  color: var(--gold);
+  font: inherit;
+  white-space: nowrap;
+}
+
+.highlight-start:hover,
+.highlight-start:focus-visible {
+  background: #34382a;
+  border-color: var(--gold);
+}
+
+@media (max-width: 430px) {
+  .stage-actions { gap: 6px; }
+  .highlight-start { padding-inline: 6px; }
+}
+
+@media (max-width: 350px) {
+  .player .stage-info { flex-wrap: wrap; }
+  .stage-info .mod-guide { margin-left: auto; }
+}

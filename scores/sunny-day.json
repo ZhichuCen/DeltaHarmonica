@@ -1,0 +1,25 @@
+{
+  "id": "sunny-day",
+  "title": "晴天",
+  "artist": "周杰伦",
+  "edition": "主歌与副歌节选",
+  "bpm": 67,
+  "beatsPerBar": 4,
+  "level": "进阶",
+  "order": -14,
+  "noteCount": 231,
+  "totalBeats": 132,
+  "highlights": [
+    {
+      "beat": 64,
+      "label": "副歌"
+    }
+  ],
+  "source": {
+    "file": "https://raw.githubusercontent.com/lanselanlanxi-wq/HarmonicaPlayer/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E6%99%B4%E5%A4%A9%20bpm67.txt",
+    "page": "https://github.com/lanselanlanxi-wq/HarmonicaPlayer/blob/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E6%99%B4%E5%A4%A9%20bpm67.txt",
+    "arranger": "HarmonicaPlayer 曲库（lanselanlanxi-wq）",
+    "format": "harmonica-txt",
+    "sha256": "d8f1a2f5126c4a7922435e6f48ed6ef2c5294be14dd4bd583f18386a1a176e18"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "see-you-again",
+  "title": "See You Again",
+  "artist": "Wiz Khalifa / Charlie Puth",
+  "aliases": ["SeeYouAgain", "速度与激情7", "速激7", "牢大"],
+  "edition": "钢琴前奏与人声旋律",
+  "bpm": 80,
+  "beatsPerBar": 4,
+  "level": "进阶",
+  "order": -20,
+  "totalBeats": 133.5,
+  "noteCount": 260,
+  "highlights": [{ "beat": 14.5, "label": "副歌" }],
+  "source": {
+    "format": "midi",
+    "file": "https://raw.githubusercontent.com/stbanana/harmonica-practice/41f32e24a6f78619fdbeb769844c00079ff21532/audio/songs/See%20You%20Again.mid",
+    "page": "https://github.com/stbanana/harmonica-practice/blob/41f32e24a6f78619fdbeb769844c00079ff21532/audio/songs/See%20You%20Again.mid",
+    "arranger": "stbanana 收录，编配者未署名",
+    "sha256": "d75c953e3c3785e2825f6fdfe8f4cf5a0b393eb3e3775172f8c46b762bd73ad5",
+    "track": 0,
+    "transpose": -10
+  }
+}

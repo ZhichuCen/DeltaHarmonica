@@ -20,10 +20,27 @@ function prepareScore(input, filename) {
   requireValue(Number.isFinite(bpm) && bpm > 0, "bpm 应为正数");
   requireValue(Number.isSafeInteger(beatsPerBar) && beatsPerBar > 0, "beatsPerBar 应为正整数");
   requireValue(order === undefined || Number.isFinite(order), "order 应为有限数");
-  requireValue(Array.isArray(notes) && notes.length > 0, "至少需要一个音符");
+  // Older local scores can carry a plain URL as a historical source citation.
+  const remote = typeof input.source === "object" ? input.source : undefined;
+  if (remote) {
+    requireValue(notes === undefined, "在线谱仅记录原始来源");
+    requireValue(["harmonica-txt", "midi", "lyre-json"].includes(remote.format), "在线谱格式不支持");
+    requireValue(typeof remote.arranger === "string" && remote.arranger.trim(), "缺少制谱者或出处");
+    requireValue(typeof remote.file === "string" && new URL(remote.file).protocol === "https:", "谱文件需要 HTTPS 地址");
+    requireValue(typeof remote.page === "string" && new URL(remote.page).protocol === "https:", "需要制谱来源链接");
+    requireValue(typeof remote.sha256 === "string" && /^[0-9a-f]{64}$/.test(remote.sha256), "缺少已核验的文件 SHA-256");
+    requireValue(remote.format !== "midi" || Number.isSafeInteger(remote.track) && remote.track >= 0, "MIDI 需要旋律轨编号");
+    requireValue(remote.transpose === undefined || Number.isSafeInteger(remote.transpose), "移调应为半音整数");
+    requireValue(Number.isSafeInteger(input.noteCount) && input.noteCount > 0, "在线谱缺少音符数");
+    requireValue(Number.isFinite(input.totalBeats) && input.totalBeats > 0, "在线谱缺少时长");
+  } else {
+    requireValue(Array.isArray(notes) && notes.length > 0, "至少需要一个音符");
+  }
+  requireValue(input.edition === undefined || typeof input.edition === "string", "编配版本应为文字");
+  requireValue(input.aliases === undefined || Array.isArray(input.aliases) && input.aliases.every(x => typeof x === "string" && x.trim()), "别名应为文字列表");
 
   let lastEnd = 0;
-  const normalizedNotes = notes.map((note, index) => {
+  const normalizedNotes = (notes ?? []).map((note, index) => {
     const label = `第 ${index + 1} 个音符`;
     requireValue(note && typeof note === "object", `${label}应为 JSON 对象`);
     const { beat, duration, pitch } = note;
@@ -48,8 +65,27 @@ function prepareScore(input, filename) {
   requireValue(Number.isFinite(requestedEnd) && requestedEnd > 0 && requestedEnd >= lastEnd - tolerance, "totalBeats 应覆盖最后一个音符");
   const totalBeats = Math.max(lastEnd, requestedEnd);
   requireValue(Number.isFinite(totalBeats * 60 / bpm), "曲谱时长超出可表示范围");
-  const summary = { id, title, artist, level, bpm, beatsPerBar, totalBeats, noteCount: notes.length };
-  return { summary, score: { ...summary, notes: normalizedNotes }, order: order ?? Infinity };
+  const highlights = input.highlights;
+  if (highlights !== undefined) {
+    requireValue(Array.isArray(highlights) && highlights.length > 0, "highlights 需要至少一个标记");
+    for (const [i, mark] of highlights.entries()) {
+      requireValue(mark && typeof mark.label === "string" && mark.label.trim(), "高潮标记需要名称");
+      requireValue(Number.isFinite(mark.beat) && mark.beat >= 0 && mark.beat < (remote ? totalBeats : lastEnd), "高潮标记超出有效旋律");
+      requireValue(i === 0 || mark.beat > highlights[i - 1].beat, "高潮标记须按起拍递增");
+    }
+  }
+  const summary = {
+    id, title, artist, level, bpm, beatsPerBar, totalBeats,
+    noteCount: remote ? input.noteCount : notes.length,
+    ...(input.edition ? { edition: input.edition } : {}),
+    ...(input.aliases ? { aliases: input.aliases } : {}),
+  };
+  const score = {
+    ...summary,
+    ...(highlights ? { highlights } : {}),
+    ...(remote ? { source: remote } : { notes: normalizedNotes }),
+  };
+  return { summary, score, order: order ?? Infinity };
 }
 
 async function writeJson(name, value) {

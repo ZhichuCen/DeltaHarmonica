@@ -21,9 +21,13 @@ export interface SongSummary {
   beatsPerBar: number;
   totalBeats: number;
   noteCount: number;
+  edition?: string;
+  aliases?: string[];
 }
 
 export interface Score extends SongSummary {
+  highlights?: { beat: number; label: string }[];
+  source?: ChartSource;
   notes: ScoreNote[];
 }
 
@@ -59,3 +63,15 @@ export function keyForPitch(pitch: number): Fingering {
   if (!binding) throw new RangeError(`口琴 MIDI 音高必须为 ${MIN_PITCH} 至 ${MAX_PITCH} 之间的整数`);
   return binding;
 }
+
+export interface ChartSource {
+  page: string;
+  arranger: string;
+  file: string;
+  sha256: string;
+  format: 'harmonica-txt' | 'midi' | 'lyre-json';
+  track?: number;
+  transpose?: number;
+}
+
+export type ScoreFile = Score | (Omit<Score, 'notes'> & { source: ChartSource });

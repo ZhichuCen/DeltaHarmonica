@@ -1,0 +1,25 @@
+{
+  "id": "rain-love",
+  "title": "雨爱",
+  "artist": "杨丞琳",
+  "edition": "主歌与副歌节选",
+  "bpm": 80,
+  "beatsPerBar": 4,
+  "level": "进阶",
+  "order": -15,
+  "noteCount": 165,
+  "totalBeats": 124,
+  "highlights": [
+    {
+      "beat": 55.25,
+      "label": "副歌"
+    }
+  ],
+  "source": {
+    "file": "https://raw.githubusercontent.com/lanselanlanxi-wq/HarmonicaPlayer/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E9%9B%A8%E7%88%B1%20bpm80.txt",
+    "page": "https://github.com/lanselanlanxi-wq/HarmonicaPlayer/blob/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E9%9B%A8%E7%88%B1%20bpm80.txt",
+    "arranger": "HarmonicaPlayer 曲库（lanselanlanxi-wq）",
+    "format": "harmonica-txt",
+    "sha256": "cf68dc54e0a9ad4fd901a92847af784e67adc0173e6b6c1ceb86f81d6c410506"
+  }
+}

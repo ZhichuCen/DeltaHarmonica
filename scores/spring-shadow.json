@@ -1,0 +1,25 @@
+{
+  "id": "spring-shadow",
+  "title": "春日影",
+  "artist": "MyGO!!!!! / CRYCHIC",
+  "edition": "口琴独奏版",
+  "bpm": 98,
+  "beatsPerBar": 3,
+  "level": "挑战",
+  "order": -13,
+  "noteCount": 639,
+  "totalBeats": 405,
+  "highlights": [
+    {
+      "beat": 132,
+      "label": "副歌"
+    }
+  ],
+  "source": {
+    "file": "https://raw.githubusercontent.com/lanselanlanxi-wq/HarmonicaPlayer/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E6%98%A5%E6%97%A5%E5%BD%B1%20bpm98.txt",
+    "page": "https://github.com/lanselanlanxi-wq/HarmonicaPlayer/blob/0c3735ed7c261349105ff7fc564f92eddcd922cf/%E7%AE%80%E8%B0%B1/%E6%98%A5%E6%97%A5%E5%BD%B1%20bpm98.txt",
+    "arranger": "HarmonicaPlayer 曲库（lanselanlanxi-wq）",
+    "format": "harmonica-txt",
+    "sha256": "77f285e5049ea994ede94c2aa9f62b2860c16b89206160d4ba9fc620d7af5699"
+  }
+}

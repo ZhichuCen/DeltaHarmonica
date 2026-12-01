@@ -104,3 +104,5 @@ svg { width:20px;height:20px;flex:none }
   .deck {display:flex;align-items:center;gap:15px;padding:4px 12px}.deck .controls{margin:0}.deck .progress{flex:1}.tool,.rate,.primary-play{min-height:29px;padding:3px 7px}.primary-play{min-width:89px}.countdown{min-width:68px;padding:3px 10px}.countdown b{font-size:28px}
 }
 @media(max-width:360px){.help-link{gap:4px}.cover{width:30px;height:30px}.track,.track-head{column-gap:4px}.track-name{gap:6px}.track-bpm small{display:none}.controls .rate span,.sound span{display:none}}
+
+.src-link { color: #e2c58b; text-decoration: underline; text-underline-offset: 2px }

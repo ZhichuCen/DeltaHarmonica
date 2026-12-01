@@ -1,0 +1,21 @@
+{
+  "id": "nian-zhang-shi",
+  "title": "念张师",
+  "artist": "Luna",
+  "level": "进阶",
+  "order": -19,
+  "bpm": 68,
+  "beatsPerBar": 4,
+  "totalBeats": 71.5,
+  "noteCount": 99,
+  "edition": "两小节引入＋末段副歌",
+  "aliases": ["张雪峰老师", "念張師"],
+  "source": {
+    "format": "lyre-json",
+    "file": "https://raw.githubusercontent.com/babalae/bettergi-scripts-list/f4105a8620aa0cd911791e2825ee16069c19d156/repo/js/AutoYuanQin/assets/score_file/%E5%BF%B5%E5%BC%A0%E5%B8%88%EF%BC%88%E5%8E%9F%E7%90%B4%E7%BC%A9%E7%BC%96%E7%89%88%EF%BC%89%20-%20lHo8dBb6.json",
+    "page": "https://github.com/babalae/bettergi-scripts-list/blob/f4105a8620aa0cd911791e2825ee16069c19d156/repo/js/AutoYuanQin/assets/score_file/%E5%BF%B5%E5%BC%A0%E5%B8%88%EF%BC%88%E5%8E%9F%E7%90%B4%E7%BC%A9%E7%BC%96%E7%89%88%EF%BC%89%20-%20lHo8dBb6.json",
+    "arranger": "Upstairs_233（主旋律 MIDI）、Codex（原琴缩编）",
+    "sha256": "eca04d2382961d1fc5cbc390250def379deafde5b1ee9aee7f864c76558e7fa4"
+  },
+  "highlights": [{ "beat": 8, "label": "末段副歌" }]
+}

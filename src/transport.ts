@@ -28,6 +28,7 @@ export class Transport {
   private disposed = false
   private activation = 0
   private needsCountIn = true
+  private entryBeat = 0
   private nextNote = 0
   private nextCount = 0
 
@@ -44,6 +45,8 @@ export class Transport {
 
   get rate() { return this.speed }
   get muted() { return this.silent }
+  get startBeat() { return this.entryBeat }
+  get countInRemaining() { return Math.max(0, this.entryBeat - this.beat) }
   get playing() {
     if (this.active && this.beat >= this.endBeat) this.finish()
     return this.active
@@ -68,11 +71,26 @@ export class Transport {
     // iOS needs resume() to originate in the user's Play gesture.
     if (this.context.state !== 'running') await this.context.resume()
     if (this.disposed || activation !== this.activation) return
-    if (this.needsCountIn || this.position >= this.endBeat) this.position = -this.score.beatsPerBar
+    if (this.position >= this.endBeat) {
+      this.entryBeat = 0
+      this.needsCountIn = true
+    }
+    if (this.needsCountIn) this.position = this.entryBeat - this.score.beatsPerBar
     this.needsCountIn = false
     this.active = true
     this.align(this.position)
     this.startTimer()
+  }
+
+  async startAt(beat: number): Promise<void> {
+    if (this.disposed || !Number.isFinite(beat) || beat < 0 || beat >= this.endBeat) return
+    this.pause()
+    // A tempo-map conversion can put a nominal beat a few microseconds after its attack.
+    const onset = this.notes.find(note => Math.abs(note.beat - beat) < 0.0001)?.beat ?? beat
+    this.entryBeat = onset
+    this.position = onset
+    this.needsCountIn = true
+    await this.play()
   }
 
   pause() {
@@ -87,6 +105,7 @@ export class Transport {
   seek(beat: number) {
     if (!Number.isFinite(beat) || this.disposed) return
     const target = Math.max(0, Math.min(this.endBeat, beat))
+    this.entryBeat = 0
     this.needsCountIn = target === 0
     if (!this.active) {
       this.position = target
@@ -140,7 +159,7 @@ export class Transport {
   private align(beat: number) {
     this.position = beat
     this.anchorTime = this.context!.currentTime
-    this.nextCount = Math.ceil(beat)
+    this.nextCount = Math.ceil(beat - this.entryBeat)
     let low = 0, high = this.notes.length
     while (low < high) {
       const middle = (low + high) >>> 1
@@ -159,8 +178,8 @@ export class Transport {
     const secondsPerBeat = this.secondsPerBeat
     const horizon = currentBeat + lookAheadSeconds / secondsPerBeat
     const timeAt = (beat: number) => this.anchorTime + (beat - this.position) * secondsPerBeat
-    while (this.nextCount < 0 && this.nextCount <= horizon) {
-      const start = timeAt(this.nextCount)
+    while (this.nextCount < 0 && this.entryBeat + this.nextCount <= horizon) {
+      const start = timeAt(this.entryBeat + this.nextCount)
       if (start + 0.05 > now) {
         const accent = this.nextCount === -this.score.beatsPerBar
         this.sound(accent ? 1160 : 820, Math.max(now, start), Math.max(now, start) + 0.045, true)
@@ -171,7 +190,9 @@ export class Transport {
       const note = this.notes[this.nextNote]
       if (note.beat > horizon) break
       const end = timeAt(note.beat + note.duration)
-      if (end > now) this.sound(440 * 2 ** ((note.pitch - 69) / 12), Math.max(now, timeAt(note.beat)), end, false)
+      if (note.beat >= this.entryBeat && end > now) {
+        this.sound(440 * 2 ** ((note.pitch - 69) / 12), Math.max(now, timeAt(note.beat)), end, false)
+      }
       ++this.nextNote
     }
   }

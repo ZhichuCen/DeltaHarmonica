@@ -2,7 +2,8 @@ import './style.css'
 import { icon } from './icons'
 import { escapeHTML as esc, formatTime } from './shared'
 import { mountPlayer } from './player'
-import type { Score, SongSummary } from './types'
+import type { ScoreFile, SongSummary } from './types'
+import { openScore } from './online-score'
 
 const app = document.querySelector<HTMLElement>('#app')!
 let songs: SongSummary[] = []
@@ -60,13 +61,13 @@ function renderLibrary() {
 function renderTracks() {
   const target = app.querySelector('#tracks')!
   const match = term.trim().toLocaleLowerCase()
-  const filtered = songs.filter(s => (level === '全部' || s.level === level) && (s.title + ' ' + s.artist).toLocaleLowerCase().includes(match))
+  const filtered = songs.filter(s => (level === '全部' || s.level === level) && [s.title,s.artist,...(s.aliases ?? [])].join(' ').toLocaleLowerCase().includes(match))
   target.innerHTML = filtered.map(song => {
     const cover = songs.indexOf(song) % 6
     const difficulty = song.level === '挑战' ? 3 : song.level === '进阶' ? 2 : 1
     return `<a class="track" href="#play/${song.id}" aria-label="打开${esc(song.title)}">
       <span class="track-name"><span class="cover cover-${cover}" aria-hidden="true"><i></i></span>
-      <span class="track-title"><strong>${esc(song.title)}</strong><small>${esc(song.artist)}</small></span></span>
+      <span class="track-title"><strong>${esc(song.title)}</strong><small>${esc([song.artist,song.edition].filter(Boolean).join(' · '))}</small></span></span>
       <span class="difficulty d${difficulty}"><i><b></b><b></b><b></b></i>${esc(song.level)}</span>
       <span class="track-bpm">${song.bpm} <small>BPM</small></span><span class="track-time">${formatTime(song.totalBeats * 60 / song.bpm)}</span>
       <span class="row-play">${icon('play')}</span></a>`
@@ -89,13 +90,17 @@ async function route() {
     const id = /^#play\/([a-z0-9-]+)$/.exec(location.hash)?.[1]
     if (!id || !songs.some(song => song.id === id)) { renderLibrary(); return }
     app.innerHTML = '<p class="loading" role="status">正在打开曲谱…</p>'
-    const score = await getJSON<Score>(id + '.json')
+    const file = await getJSON<ScoreFile>(id + '.json')
+    if (revision !== currentView) return
+    if (file.source) app.innerHTML = '<div class="loading"><p role="status">正在读取社区曲谱…</p><a href="#">返回曲库</a></div>'
+    const score = await openScore(file)
     if (revision !== currentView) return
     document.title = score.title + ' · 口琴谱台'
     releasePlayer = mountPlayer(app, score)
-  } catch {
+  } catch (error) {
     if (revision !== currentView) return
-    app.innerHTML = '<div class="loading" role="alert"><p>曲谱加载失败，请检查网络后再试。</p><button id="retry">重新加载</button> <a href="#">返回曲库</a></div>'
+    const message = error instanceof Error && error.name === 'ChartError' ? error.message : '曲谱加载失败，请检查网络后再试。'
+    app.innerHTML = `<div class="loading" role="alert"><p>${esc(message)}</p><button id="retry">重新加载</button> <a href="#">返回曲库</a></div>`
     app.querySelector<HTMLButtonElement>('#retry')!.onclick = () => void route()
   }
   window.scrollTo(0, 0)
