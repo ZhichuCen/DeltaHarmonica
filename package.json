@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "node scripts/build-library.mjs && vite",
     "build": "node scripts/build-library.mjs && tsc --noEmit && vite build && node scripts/build-sw.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:pip": "node scripts/test-pip.mjs"
   },
   "devDependencies": {
+    "playwright-core": "1.65.1",
     "typescript": "5.9.3",
     "vite": "7.3.8"
   },

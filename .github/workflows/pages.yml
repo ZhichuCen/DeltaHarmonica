@@ -27,6 +27,18 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm run build
+      - run: npx playwright-core install --with-deps --no-shell chromium
+      - name: Verify the Document PiP player
+        run: npm run test:pip
+        env:
+          PIP_SCREENSHOT: ${{ runner.temp }}/delta-pip.png
+      - name: Upload the failed PiP window
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pip-screenshot
+          path: ${{ runner.temp }}/delta-pip.png
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

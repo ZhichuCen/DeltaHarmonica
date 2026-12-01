@@ -8,6 +8,26 @@ import './highlight.css'
 interface DocumentPiP { requestWindow(options: {width: number, height: number}): Promise<Window> }
 const speeds = [0.5, 0.75, 1, 1.25, 1.5]
 
+function copyPlayerStyles(target: Document) {
+  // The PiP document can open offline, outside the app service worker's scope.
+  // Use the rules already applied to the player so its first frame is styled.
+  for (const sheet of document.styleSheets) {
+    if (sheet.disabled || (sheet.href && new URL(sheet.href).origin !== location.origin)) continue
+    let rules: CSSRuleList
+    try {
+      rules = sheet.cssRules
+    } catch (error) {
+      // An extension or a cross-origin redirect can make an individual sheet opaque.
+      if (error instanceof DOMException && error.name === 'SecurityError') continue
+      throw error
+    }
+    const style = target.createElement('style')
+    style.media = sheet.media.mediaText
+    style.textContent = Array.from(rules, rule => rule.cssText).join('\n')
+    target.head.append(style)
+  }
+}
+
 export function mountPlayer(host: HTMLElement, score: Score) {
   const transport = new Transport(score)
   const highlight = score.highlights?.[0]
@@ -166,41 +186,55 @@ export function mountPlayer(host: HTMLElement, score: Score) {
   async function floatPlayer() {
     if (!pipAPI) return
     if (pip) { pip.close(); return }
+    let popup: Window
     try {
-      const popup = await pipAPI.requestWindow({ width: 500, height: 390 })
-      if (disposed) { popup.close(); return }
-      pip = popup
-      view.cancelAnimationFrame(animation)
-      view = popup
+      popup = await pipAPI.requestWindow({ width: 500, height: 390 })
+    } catch {
+      notice('未能打开浮窗。请用支持画中画的桌面浏览器重试。')
+      return
+    }
+    if (disposed) { popup.close(); return }
+    try {
       popup.document.documentElement.lang = 'zh-CN'
       popup.document.title = score.title + ' · 口琴谱台'
       const base = popup.document.createElement('base')
       base.href = document.baseURI
       popup.document.head.append(base)
-      for (const css of document.querySelectorAll('style, link[rel="stylesheet"]')) {
-        popup.document.head.append(css.cloneNode(true))
-      }
       popup.document.body.className = 'pip-body'
+      copyPlayerStyles(popup.document)
       popup.document.body.append(player)
-      host.innerHTML = `<div class="floating-home">${icon('pip')}<h1>曲谱正在浮窗中显示</h1><button class="hero-action">收回浮窗</button></div>`
-      host.querySelector('button')!.onclick = () => popup.close()
-      transport.setSchedulerWindow(popup)
-      releaseWakeLock()
-      popup.addEventListener('resize', refresh)
-      popup.addEventListener('pagehide', () => {
-        popup.removeEventListener('resize', refresh)
-        popup.cancelAnimationFrame(animation)
-        pip = null
-        view = window
-        if (disposed) return
-        host.replaceChildren(player)
-        transport.setSchedulerWindow(window)
-        if (document.hidden) transport.pause()
-        if (transport.playing) void keepAwake()
-        refresh()
-      }, {once:true})
+      if (popup.getComputedStyle(player).display !== 'flex' ||
+          popup.getComputedStyle(find('.back-link')).display !== 'none') {
+        throw new Error('PiP player styles were not applied')
+      }
+    } catch {
+      host.replaceChildren(player)
+      popup.close()
+      notice('浮窗样式未能载入，已返回播放页。')
       refresh()
-    } catch { notice('未能打开浮窗。请用支持画中画的桌面浏览器重试。') }
+      return
+    }
+    pip = popup
+    view.cancelAnimationFrame(animation)
+    view = popup
+    popup.addEventListener('pagehide', () => {
+      popup.removeEventListener('resize', refresh)
+      popup.cancelAnimationFrame(animation)
+      pip = null
+      view = window
+      if (disposed) return
+      host.replaceChildren(player)
+      transport.setSchedulerWindow(window)
+      if (document.hidden) transport.pause()
+      if (transport.playing) void keepAwake()
+      refresh()
+    }, {once:true})
+    host.innerHTML = `<div class="floating-home">${icon('pip')}<h1>曲谱正在浮窗中显示</h1><button class="hero-action">收回浮窗</button></div>`
+    host.querySelector('button')!.onclick = () => popup.close()
+    transport.setSchedulerWindow(popup)
+    releaseWakeLock()
+    popup.addEventListener('resize', refresh)
+    refresh()
   }
 
   playButton.onclick = () => {
